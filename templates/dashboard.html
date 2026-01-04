@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Vibration FFT Dashboard</title>
+
+  <link rel="stylesheet" href="/static/dashboard.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="logo">⚡</div>
+          <div>
+            <div class="title">FFT Dashboard</div>
+            <div class="subtitle">Realtime • History • Status</div>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" class="icon-btn" title="Đóng">✕</button>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="home">🏠 Home</button>
+        <button class="nav-item" data-view="history">🕘 History</button>
+        <button class="nav-item" data-view="status">📊 Status</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="muted">Powered by MQTT + Flask FFT API</div>
+      </div>
+    </aside>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- ===== APP ===== -->
+    <div class="app">
+
+      <!-- ===== TOPBAR ===== -->
+      <header class="topbar">
+        <div class="brand">
+          <button id="btnMenu" class="icon-btn" title="Menu">☰</button>
+
+          <div class="brand-info">
+            <div class="title">Vibration FFT Dashboard</div>
+            <div class="subtitle">Realtime monitor • Control mode • FFT spectrum</div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="status">
+            <span id="mqttDot" class="dot"></span>
+            <span id="mqttStatus">MQTT: CONNECTING...</span>
+          </div>
+
+          <div class="clock">
+            <div class="clock-label">Vietnam Time</div>
+            <div id="vnClock" class="clock-time">--:--:--</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== MAIN ===== -->
+      <main class="main">
+
+        <!-- ================= VIEW: HOME (DASHBOARD) ================= -->
+        <section id="view-home" class="view active">
+          <!-- META CARDS -->
+          <section class="meta-cards">
+            <div class="meta-card">
+              <div class="meta-label">Samples</div>
+              <div id="metaSamples" class="meta-value">--</div>
+              <div class="meta-sub">buffered / batch</div>
+            </div>
+
+            <div class="meta-card">
+              <div class="meta-label">Status</div>
+              <div id="metaStatus" class="meta-value">--</div>
+              <div class="meta-sub">closed reason</div>
+            </div>
+
+            <div class="meta-card">
+              <div class="meta-label">Resolution</div>
+              <div id="metaRes" class="meta-value">--</div>
+              <div class="meta-sub">Hz per bin</div>
+            </div>
+
+            <div class="meta-card">
+              <div class="meta-label">Peak Max</div>
+              <div id="metaPeak" class="meta-value">--</div>
+              <div class="meta-sub">dominant frequency</div>
+            </div>
+          </section>
+
+          <!-- CHARTS -->
+          <section class="charts">
+            <div class="chart-card">
+              <div class="chart-title">Time Domain (m/s²)</div>
+              <canvas id="timeChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-title">Frequency Domain (FFT)</div>
+              <canvas id="freqChart"></canvas>
+            </div>
+          </section>
+
+          <!-- CONTROLS -->
+          <section class="control-panel">
+            <div class="panel-left">
+              <div class="mode-switch">
+                <button id="btnAuto" class="pill active">AUTO</button>
+                <button id="btnManual" class="pill">MANUAL</button>
+              </div>
+
+              <button id="btnTrigger" class="pill danger" disabled>
+                ⚡ Trigger Manual
+              </button>
+            </div>
+
+            <div class="panel-right">
+              <select id="axis" class="select">
+                <option value="x">Axis X</option>
+                <option value="y">Axis Y</option>
+                <option value="z" selected>Axis Z</option>
+              </select>
+
+              <div class="refresh-box">
+                <label class="switch">
+                  <input id="autoRefresh" type="checkbox" checked/>
+                  <span class="slider"></span>
+                </label>
+                <input id="refreshSec" class="small" type="number" min="1" value="3"/>
+                <span class="muted">sec</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- PEAKS -->
+          <section class="peaks">
+            <div class="peaks-title">Top Peaks</div>
+            <div id="peaksWrap" class="peaks-wrap"></div>
+          </section>
+        </section>
+
+        <!-- ================= VIEW: HISTORY ================= -->
+        <section id="view-history" class="view">
+          <div class="view-header">
+            <div>
+              <div class="view-title">🕘 History FFT</div>
+              <div class="view-subtitle">Danh sách các batch FFT đã lưu trong MongoDB</div>
+            </div>
+
+            <div class="view-actions">
+              <button id="btnReloadHistory" class="pill">⟳ Tải lại</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Node</th>
+                  <th>Samples</th>
+                  <th>Reason</th>
+                  <th>ID</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="5" class="muted">Chưa có dữ liệu (API /fft/history)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="hint muted">
+            💡 Click vào 1 dòng để xem lại FFT batch đó ngay trên Trang chủ.
+          </div>
+        </section>
+
+        <!-- ================= VIEW: STATUS ================= -->
+   <section id="view-status" class="view">
+  <div class="view-header">
+    <div>
+      <div class="view-title">📊 Trạng thái hệ thống</div>
+      <div class="view-subtitle">Realtime buffer theo node & tình trạng ghi MongoDB</div>
+    </div>
+
+    <div class="view-actions">
+      <button id="btnReloadStatus" class="pill">⟳ Refresh</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="status-kpis">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Total batches</div>
+        <span class="chip chip-primary">Mongo</span>
+      </div>
+      <div id="kpiTotalBatches" class="kpi-value">--</div>
+      <div class="kpi-sub">documents in MongoDB</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Full / Timeout</div>
+        <span id="kpiHealthChip" class="chip chip-ok">Healthy</span>
+      </div>
+
+      <div class="kpi-value">
+        <span id="kpiFull" class="mono">--</span>
+        <span class="muted"> / </span>
+        <span id="kpiTimeout" class="mono">--</span>
+      </div>
+
+      <div class="kpi-sub">
+        <span id="kpiRatio">--</span>
+      </div>
+
+      <div class="mini-bar">
+        <div id="kpiTimeoutBar" class="mini-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Last batch</div>
+        <span class="chip chip-ghost">Latest</span>
+      </div>
+      <div id="kpiLastNode" class="kpi-value">--</div>
+      <div id="kpiLastTime" class="kpi-sub">--</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">Last reason</div>
+        <span id="kpiLastReasonChip" class="chip chip-ghost">--</span>
+      </div>
+      <div id="kpiLastReason" class="kpi-value">--</div>
+      <div id="kpiLastCount" class="kpi-sub">--</div>
+    </div>
+  </div>
+
+  <!-- Node Realtime -->
+  <div class="table-card">
+    <div class="table-head">
+      <div class="table-title">Node realtime</div>
+      <div class="muted">Online: idle ≤ 5s • Warning: 5–30s • Offline: > 30s</div>
+    </div>
+
+    <table class="table table-nodes">
+      <thead>
+        <tr>
+          <th>Node</th>
+          <th>Status</th>
+          <th>Buffer</th>
+          <th>Idle</th>
+          <th>Last flush</th>
+        </tr>
+      </thead>
+      <tbody id="nodeStatusBody">
+        <tr><td colspan="5" class="muted">Đang tải...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Optional debug -->
+  <details class="debug">
+    <summary class="muted">Xem JSON debug</summary>
+    <div class="status-grid">
+      <div class="status-card">
+        <div class="chart-title">/stats</div>
+        <pre id="ramStatus" class="pre muted">--</pre>
+      </div>
+      <div class="status-card">
+        <div class="chart-title">/mongo/status</div>
+        <pre id="mongoStatus" class="pre muted">--</pre>
+      </div>
+    </div>
+  </details>
+
+  <div class="hint muted">
+    💡 Timeout nhiều thường do node gửi không đều hoặc ngắt kết nối > 30s.
+  </div>
+</section>
+
+
+      </main>
+
+      <footer class="footer">
+        <span>Powered by MQTT + Flask FFT API</span>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
