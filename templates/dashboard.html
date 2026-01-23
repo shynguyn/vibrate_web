@@ -3,42 +3,90 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#0a0f1f"/>
   <title>Vibration FFT Dashboard</title>
 
   <link rel="stylesheet" href="/static/dashboard.css"/>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script defer src="/static/dashboard.js"></script>
 </head>
 
 <body>
+  <noscript>
+    <div style="padding:16px;color:#fff;background:#111;border-bottom:1px solid #333;">
+      Dashboard requires JavaScript to be enabled to function.
+    </div>
+  </noscript>
+
   <div class="layout">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
       <div class="sidebar-header">
         <div class="sidebar-brand">
-          <div class="logo">⚡</div>
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z"
+                    stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <div>
-            <div class="title">FFT Dashboard</div>
-            <div class="subtitle">Realtime • History • Status</div>
+            <div class="brand-title">FFT Dashboard</div>
+            <div class="subtitle">Home • History • Status</div>
           </div>
         </div>
-        <button id="btnCloseSidebar" class="icon-btn" title="Đóng">✕</button>
+
+        <button id="btnCloseSidebar" class="icon-btn" title="Đóng" aria-label="Đóng sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
 
-      <nav class="nav">
-        <button class="nav-item active" data-view="home">🏠 Home</button>
-        <button class="nav-item" data-view="history">🕘 History</button>
-        <button class="nav-item" data-view="status">📊 Status</button>
+      <nav class="nav" aria-label="Navigation">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10.5Z"
+                    stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Home
+        </button>
+
+        <button class="nav-item" data-view="history">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M3 12a9 9 0 1 0 3-6.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M3 4v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 7v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          History
+        </button>
+
+        <button class="nav-item" data-view="status">
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M4 19V5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8 19v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 19v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 19V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 19V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Status
+        </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="muted">Powered by MQTT + Flask FFT API</div>
+        <div class="muted">Nguyen Viet Cuong 63DTVT2</div>
       </div>
     </aside>
 
-    <!-- Overlay -->
-    <div id="overlay" class="overlay"></div>
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
 
     <!-- ===== APP ===== -->
     <div class="app">
@@ -46,22 +94,43 @@
       <!-- ===== TOPBAR ===== -->
       <header class="topbar">
         <div class="brand">
-          <button id="btnMenu" class="icon-btn" title="Menu">☰</button>
+
+          <button id="btnMenu" class="icon-btn" title="Menu" aria-label="Mở menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M4 6h16M4 12h16M4 18h16"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- Brand Logo -->
+          <div class="top-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z"
+                    stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
 
           <div class="brand-info">
-            <div class="title">Vibration FFT Dashboard</div>
-            <div class="subtitle">Realtime monitor • Control mode • FFT spectrum</div>
+            <div class="brand-title-row">
+              <div class="brand-title">Vibration FFT Dashboard</div>
+
+              <span class="live-badge" title="Realtime Monitoring">
+                <span class="live-dot" aria-hidden="true"></span>
+                LIVE
+              </span>
+            </div>
+
           </div>
         </div>
 
         <div class="header-right">
           <div class="status">
-            <span id="mqttDot" class="dot"></span>
+            <span id="mqttDot" class="dot" aria-hidden="true"></span>
             <span id="mqttStatus">MQTT: CONNECTING...</span>
           </div>
 
-          <div class="clock">
-            <div class="clock-label">Vietnam Time</div>
+          <div class="clock" aria-label="Clock">
+            <div class="clock-label">Date & Time</div>
             <div id="vnClock" class="clock-time">--:--:--</div>
           </div>
         </div>
@@ -70,33 +139,87 @@
       <!-- ===== MAIN ===== -->
       <main class="main">
 
-        <!-- ================= VIEW: HOME (DASHBOARD) ================= -->
+        <!-- ================= HOME ================= -->
         <section id="view-home" class="view active">
-          <!-- META CARDS -->
-          <section class="meta-cards">
-            <div class="meta-card">
-              <div class="meta-label">Samples</div>
-              <div id="metaSamples" class="meta-value">--</div>
-              <div class="meta-sub">buffered / batch</div>
-            </div>
 
-            <div class="meta-card">
-              <div class="meta-label">Status</div>
-              <div id="metaStatus" class="meta-value">--</div>
-              <div class="meta-sub">closed reason</div>
-            </div>
+          <!-- AI + KPI -->
+          <section class="home-top">
 
-            <div class="meta-card">
-              <div class="meta-label">Resolution</div>
-              <div id="metaRes" class="meta-value">--</div>
-              <div class="meta-sub">Hz per bin</div>
-            </div>
+            <!-- ✅ AI PRO CARD -->
+            <section class="ai-pro ai-pro-v2">
+              <div class="ai-head">
+                <div class="ai-left">
+                  <div class="ai-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 2a6 6 0 0 0-6 6v3a4 4 0 0 0-2 3.5V17a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2.5A4 4 0 0 0 18 11V8a6 6 0 0 0-6-6Z"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M9 20v-2m6 2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      <path d="M9 8h.01M12 8h.01M15 8h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                  </div>
 
-            <div class="meta-card">
-              <div class="meta-label">Peak Max</div>
-              <div id="metaPeak" class="meta-value">--</div>
-              <div class="meta-sub">dominant frequency</div>
-            </div>
+                  <div class="ai-title-wrap">
+                    <div class="ai-title">AI Structural Health</div>
+
+                  </div>
+                </div>
+
+                <div class="ai-right">
+                  <div id="batchTime" class="ai-time">Batch: --</div>
+                  <span id="aiPill" class="ai-pill pro ok">
+                    <span class="ai-pill-dot" aria-hidden="true"></span>
+                    <span id="aiPillText">NORMAL</span>
+                  </span>
+                </div>
+              </div>
+
+              <div id="aiMessage" class="ai-msg">
+                <b>System Stable.</b> No anomaly detected in the last batch.
+              </div>
+
+              <div class="ai-metrics">
+                <div class="ai-metric">
+                  <div class="ai-metric-label">Damage Index</div>
+                  <div id="aiDI" class="ai-metric-value mono">--</div>
+                </div>
+                <div class="ai-metric">
+                  <div class="ai-metric-label">Threshold</div>
+                  <div id="aiThr" class="ai-metric-value mono">--</div>
+                </div>
+              </div>
+
+              <div class="ai-bar">
+                <div class="ai-bar-top">
+                  <span class="muted">DI scale</span>
+                  <span id="aiBarText" class="mono">--</span>
+                </div>
+
+                <div class="ai-bar-track">
+                  <div id="aiBarFill" class="ai-bar-fill"></div>
+                  <div id="aiBarMark" class="ai-bar-mark"></div>
+                </div>
+
+                <div class="ai-bar-foot">
+                  <span class="muted">Threshold marker</span>
+                  <span id="aiHint" class="muted mono">--</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- KPI RIGHT -->
+            <section class="home-kpis">
+              <div class="kpi">
+                <div class="kpi-name">Vibration</div>
+                <div id="kpiRMS" class="kpi-value">--</div>
+                <div class="kpi-sub">m/s²</div>
+              </div>
+
+              <div class="kpi">
+                <div class="kpi-name">Dominant Frequency</div>
+                <div id="kpiDomFreq" class="kpi-value">--</div>
+                <div class="kpi-sub">Hz (FFT peak max)</div>
+              </div>
+            </section>
           </section>
 
           <!-- CHARTS -->
@@ -121,7 +244,13 @@
               </div>
 
               <button id="btnTrigger" class="pill danger" disabled>
-                ⚡ Trigger Manual
+                <span class="btn-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                    <path d="M13 2 3 14h7l-1 8 12-14h-7l-1-6Z"
+                          stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                Measurement
               </button>
             </div>
 
@@ -150,16 +279,15 @@
           </section>
         </section>
 
-        <!-- ================= VIEW: HISTORY ================= -->
+        <!-- ================= HISTORY ================= -->
         <section id="view-history" class="view">
           <div class="view-header">
             <div>
-              <div class="view-title">🕘 History FFT</div>
-              <div class="view-subtitle">Danh sách các batch FFT đã lưu trong MongoDB</div>
+              <div class="view-title">History FFT</div>
+              <div class="view-subtitle">The FFT list is saved in MongoDB.</div>
             </div>
-
             <div class="view-actions">
-              <button id="btnReloadHistory" class="pill">⟳ Tải lại</button>
+              <button id="btnReloadHistory" class="pill">⟳ Reload</button>
             </div>
           </div>
 
@@ -167,7 +295,7 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th>Thời gian</th>
+                  <th>Time</th>
                   <th>Node</th>
                   <th>Samples</th>
                   <th>Reason</th>
@@ -175,135 +303,95 @@
                 </tr>
               </thead>
               <tbody id="historyBody">
-                <tr>
-                  <td colspan="5" class="muted">Chưa có dữ liệu (API /fft/history)</td>
-                </tr>
+                <tr><td colspan="5" class="muted">No data yet</td></tr>
               </tbody>
             </table>
           </div>
-
-          <div class="hint muted">
-            💡 Click vào 1 dòng để xem lại FFT batch đó ngay trên Trang chủ.
-          </div>
         </section>
 
-        <!-- ================= VIEW: STATUS ================= -->
-   <section id="view-status" class="view">
-  <div class="view-header">
-    <div>
-      <div class="view-title">📊 Trạng thái hệ thống</div>
-      <div class="view-subtitle">Realtime buffer theo node & tình trạng ghi MongoDB</div>
-    </div>
+        <!-- ================= STATUS ================= -->
+        <section id="view-status" class="view">
+          <div class="view-header">
+            <div>
+              <div class="view-title">System status</div>
+            </div>
+            <div class="view-actions">
+              <button id="btnReloadStatus" class="pill">⟳ Refresh</button>
+            </div>
+          </div>
 
-    <div class="view-actions">
-      <button id="btnReloadStatus" class="pill">⟳ Refresh</button>
-    </div>
-  </div>
+          <div class="status-kpis">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Total batches</div>
+                <span class="chip chip-primary">Mongo</span>
+              </div>
+              <div id="kpiTotalBatches" class="kpi-value">--</div>
+              <div class="kpi-sub">Documents in MongoDB</div>
+            </div>
 
-  <!-- KPI Cards -->
-  <div class="status-kpis">
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <div class="kpi-label">Total batches</div>
-        <span class="chip chip-primary">Mongo</span>
-      </div>
-      <div id="kpiTotalBatches" class="kpi-value">--</div>
-      <div class="kpi-sub">documents in MongoDB</div>
-    </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Full / Timeout</div>
+                <span id="kpiHealthChip" class="chip chip-ok">Healthy</span>
+              </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <div class="kpi-label">Full / Timeout</div>
-        <span id="kpiHealthChip" class="chip chip-ok">Healthy</span>
-      </div>
+              <div class="kpi-value">
+                <span id="kpiFull" class="mono">--</span>
+                <span class="muted"> / </span>
+                <span id="kpiTimeout" class="mono">--</span>
+              </div>
 
-      <div class="kpi-value">
-        <span id="kpiFull" class="mono">--</span>
-        <span class="muted"> / </span>
-        <span id="kpiTimeout" class="mono">--</span>
-      </div>
+              <div class="kpi-sub">
+                <span id="kpiRatio">--</span>
+              </div>
 
-      <div class="kpi-sub">
-        <span id="kpiRatio">--</span>
-      </div>
+              <div class="mini-bar">
+                <div id="kpiTimeoutBar" class="mini-bar-fill"></div>
+              </div>
+            </div>
 
-      <div class="mini-bar">
-        <div id="kpiTimeoutBar" class="mini-bar-fill" style="width:0%"></div>
-      </div>
-    </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Last batch</div>
+                <span class="chip chip-ghost">Latest</span>
+              </div>
+              <div id="kpiLastNode" class="kpi-value">--</div>
+              <div id="kpiLastTime" class="kpi-sub">--</div>
+            </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <div class="kpi-label">Last batch</div>
-        <span class="chip chip-ghost">Latest</span>
-      </div>
-      <div id="kpiLastNode" class="kpi-value">--</div>
-      <div id="kpiLastTime" class="kpi-sub">--</div>
-    </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-label">Last reason</div>
+                <span id="kpiLastReasonChip" class="chip chip-ghost">--</span>
+              </div>
+              <div id="kpiLastReason" class="kpi-value">--</div>
+              <div id="kpiLastCount" class="kpi-sub">--</div>
+            </div>
+          </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <div class="kpi-label">Last reason</div>
-        <span id="kpiLastReasonChip" class="chip chip-ghost">--</span>
-      </div>
-      <div id="kpiLastReason" class="kpi-value">--</div>
-      <div id="kpiLastCount" class="kpi-sub">--</div>
-    </div>
-  </div>
-
-  <!-- Node Realtime -->
-  <div class="table-card">
-    <div class="table-head">
-      <div class="table-title">Node realtime</div>
-      <div class="muted">Online: idle ≤ 5s • Warning: 5–30s • Offline: > 30s</div>
-    </div>
-
-    <table class="table table-nodes">
-      <thead>
-        <tr>
-          <th>Node</th>
-          <th>Status</th>
-          <th>Buffer</th>
-          <th>Idle</th>
-          <th>Last flush</th>
-        </tr>
-      </thead>
-      <tbody id="nodeStatusBody">
-        <tr><td colspan="5" class="muted">Đang tải...</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Optional debug -->
-  <details class="debug">
-    <summary class="muted">Xem JSON debug</summary>
-    <div class="status-grid">
-      <div class="status-card">
-        <div class="chart-title">/stats</div>
-        <pre id="ramStatus" class="pre muted">--</pre>
-      </div>
-      <div class="status-card">
-        <div class="chart-title">/mongo/status</div>
-        <pre id="mongoStatus" class="pre muted">--</pre>
-      </div>
-    </div>
-  </details>
-
-  <div class="hint muted">
-    💡 Timeout nhiều thường do node gửi không đều hoặc ngắt kết nối > 30s.
-  </div>
-</section>
-
+          <details class="debug">
+            <summary class="muted">Show JSON debug</summary>
+            <div class="status-grid">
+              <div class="status-card">
+                <div class="chart-title">/stats</div>
+                <pre id="ramStatus" class="pre muted">--</pre>
+              </div>
+              <div class="status-card">
+                <div class="chart-title">/mongo/status</div>
+                <pre id="mongoStatus" class="pre muted">--</pre>
+              </div>
+            </div>
+          </details>
+        </section>
 
       </main>
 
       <footer class="footer">
-        <span>Powered by MQTT + Flask FFT API</span>
+        <span>Powered by MQTT + Flask FFT API + AI</span>
       </footer>
 
     </div>
   </div>
-
-  <script src="/static/dashboard.js"></script>
 </body>
 </html>
