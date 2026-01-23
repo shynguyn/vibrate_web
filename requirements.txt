@@ -5,3 +5,7 @@ scikit-learn
 pandas
 joblib
 pymongo
+paho-mqtt
+scipy
+statsmodels
+dnspython
